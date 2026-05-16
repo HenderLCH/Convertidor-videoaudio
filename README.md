@@ -84,6 +84,39 @@ sudo pacman -S ffmpeg yt-dlp
 | `YT_DLP_PATH` | Ruta al ejecutable **`yt-dlp`** (útil si no está en PATH). |
 | `FFMPEG_PATH` | Ruta a **`ffmpeg`** o al directorio que contiene **`ffmpeg` y ffprobe**. |
 | `YT_DLP_DEBUG` | Ponla a `1` o `true` para más trazas de detección de yt-dlp/FFmpeg. |
+| `YT_DLP_COOKIES_FROM_BROWSER` | Navegador del que yt-dlp leerá sesión para YouTube (p. ej. `chrome`, `firefox`, `edge`). Útil si aparece **HTTP 403 Forbidden**. Cierra ese navegador antes o puede fallar el acceso al perfil. |
+| `YT_DLP_COOKIES` | Ruta absoluta a **`cookies.txt`** compatible con yt-dlp. Alternativa a la variable anterior. |
+
+## Error «HTTP Error 403: Forbidden» al descargar
+
+No suele indicar que la instalación esté incompleta. **YouTube** puede devolver **403** cuando bloquea o no acepta la petición que hace yt-dlp (cambios frecuentes del lado servidor, cliente usado sin cookies, VPN/red, contenido que exige estar identificado, etc.).
+
+Pasos típicos:
+
+1. **Actualizar yt-dlp** y reiniciar el servidor:
+
+   ```powershell
+   yt-dlp -U
+   ```
+
+   Si lo instalaste con pip:
+
+   ```powershell
+   python -m pip install -U yt-dlp
+   ```
+
+2. Si sigue igual, **usar cookies del navegador** (muchas veces necesario):
+
+   ```powershell
+   set YT_DLP_COOKIES_FROM_BROWSER=chrome
+   npm run dev
+   ```
+
+   Sustituye `chrome` por `firefox`, `edge`, etc., y **cierra ese navegador** antes para que yt-dlp pueda leer el perfil.
+
+   O bien exporta un `cookies.txt` y define **`YT_DLP_COOKIES`** con la ruta completa.
+
+3. Prueba sin **VPN** u otra red si el proveedor marca la IP como “no habitual” para YouTube.
 
 ## Instalación del proyecto
 

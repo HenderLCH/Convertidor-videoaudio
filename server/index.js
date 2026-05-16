@@ -341,6 +341,30 @@ function ffmpegLocationArgsForYtDlp() {
   return d ? ['--ffmpeg-location', d] : [];
 }
 
+/**
+ * Cookies opcionales para YouTube cuando el servidor responde 403 (yt-dlp).
+ * @returns {string[]}
+ */
+function extraYtDlpCookieArgs() {
+  /** @type {string[]} */
+  const out = [];
+  const browser = process.env.YT_DLP_COOKIES_FROM_BROWSER?.trim();
+  if (browser) {
+    out.push('--cookies-from-browser', browser);
+  }
+  const cookiesPath = process.env.YT_DLP_COOKIES?.trim();
+  if (cookiesPath) {
+    try {
+      if (existsSync(cookiesPath)) {
+        out.push('--cookies', cookiesPath);
+      } else if (YT_DLP_DEBUG) {
+        console.warn('[yt-dlp] YT_DLP_COOKIES apunta a un archivo que no existe:', cookiesPath);
+      }
+    } catch {}
+  }
+  return out;
+}
+
 function ffmpegRequiredOrThrow(m) {
   if (!resolveFFmpegBinDir())
     throw new Error(
@@ -494,7 +518,14 @@ function runYtDlp(args, url, opt) {
       return;
     }
     const ffm = ffmpegLocationArgsForYtDlp();
-    const fullArgs = [...prefixArgs(inv), ...ffm, ...args, '--newline', url];
+    const fullArgs = [
+      ...prefixArgs(inv),
+      ...ffm,
+      ...extraYtDlpCookieArgs(),
+      ...args,
+      '--newline',
+      url,
+    ];
     const child = spawn(inv.exe, fullArgs, { windowsHide: true });
     let stderr = '';
     let buf = '';
@@ -566,7 +597,16 @@ function ytDlpDumpJson(url) {
   if (!inv) return Promise.reject(new Error('yt-dlp no disponible'));
 
   return new Promise((resolve, reject) => {
-    const args = [...prefixArgs(inv), '-J', '--no-download', '--no-playlist', '--skip-download', '--no-warnings', url];
+    const args = [
+      ...prefixArgs(inv),
+      ...extraYtDlpCookieArgs(),
+      '-J',
+      '--no-download',
+      '--no-playlist',
+      '--skip-download',
+      '--no-warnings',
+      url,
+    ];
     const child = spawn(inv.exe, args, { windowsHide: true });
     let out = '';
     let err = '';
