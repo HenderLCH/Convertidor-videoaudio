@@ -1,0 +1,24 @@
+{
+  "name": "youtubemp4",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "App local: instala yt-dlp y FFmpeg en PATH. Dev: npm run dev (servidor + Vite)",
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"node server/index.js\" \"npm run dev --prefix client\"",
+    "server": "node server/index.js",
+    "client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "preview": "npm run preview --prefix client"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
